@@ -493,6 +493,12 @@ if (typeof document !== 'undefined'){
   $('pasteLoad').addEventListener('click', () => loadData($('pasteArea').value, 'Pasted data (parsed locally)'));
   $('chartTypeSeg').querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
     state.chart = btn.dataset.chart;
+    if (state.chart === 'scatter'){
+      const nums = colsOf('number');
+      const xType = state.profiles.find(p => p.name === $('xCol').value)?.type;
+      if (xType !== 'number' && nums.length) $('xCol').value = nums.find(n => n !== $('yCol').value) || nums[0];
+      if (!nums.includes($('yCol').value) && nums.length) $('yCol').value = nums.find(n => n !== $('xCol').value) || nums[0];
+    }
     $('chartTypeSeg').querySelectorAll('button').forEach(b => {
       b.classList.toggle('on', b === btn); b.setAttribute('aria-selected', b === btn);
     });
