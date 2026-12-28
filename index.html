@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DataStudio — CSV Analytics Studio | Spreadsheet in, story out</title>
+<meta name="description" content="Drop a CSV and DataStudio profiles every column, draws bar, line, scatter and histogram charts, builds pivot tables and writes the insights for you — 100% in your browser, nothing uploaded.">
+<meta property="og:title" content="DataStudio — CSV Analytics Studio">
+<meta property="og:description" content="Spreadsheet in, story out. Column profiling, charts, pivots and auto-insights from any CSV — private, in-browser.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23fff1e5'/%3E%3Crect x='10' y='34' width='9' height='20' fill='%23990f3d'/%3E%3Crect x='24' y='24' width='9' height='30' fill='%230d7680'/%3E%3Crect x='38' y='14' width='9' height='40' fill='%231a1a1a'/%3E%3Cpath d='M8 30 L28 20 L50 10' stroke='%23990f3d' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="mast-top"><span>Vol. I · No. 90</span><span class="mast-date" id="mastDate">—</span><span>100% in-browser · No upload</span></div>
+  <h1 class="mast-title">Data<span>Studio</span></h1>
+  <p class="mast-sub">The CSV analytics studio — spreadsheet in, <em>story out.</em></p>
+  <nav class="mast-nav" aria-label="Sections">
+    <a href="#load">Load data</a><a href="#profile">Column profile</a><a href="#charts">Charts</a><a href="#pivot">Pivot</a><a href="#table">Table</a>
+  </nav>
+</header>
+
+<main>
+  <section class="lead" id="load">
+    <div class="lead-copy">
+      <p class="kicker">Front page · Your numbers, reported</p>
+      <h2>Drop a CSV.<br>Read the story<br>it was hiding.</h2>
+      <p class="lede">DataStudio reads your file right here in the browser — profiles every column, flags missing values and outliers, draws the charts, builds the pivot, and writes the headline insights. Your data never leaves this tab.</p>
+      <div class="lead-actions">
+        <label class="btn btn-ink" for="fileInput">Open a CSV file</label>
+        <input id="fileInput" type="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+        <button class="btn btn-ghost" id="pasteToggle" type="button">Paste CSV instead</button>
+      </div>
+      <div class="samples" role="group" aria-label="Sample datasets">
+        <span>Try a sample edition:</span>
+        <button class="chip" type="button" data-sample="sales">Kirana sales</button>
+        <button class="chip" type="button" data-sample="traffic">Website traffic</button>
+        <button class="chip" type="button" data-sample="students">Class marks</button>
+      </div>
+      <div class="paste-box" id="pasteBox" hidden>
+        <label for="pasteArea">Paste CSV text (first row = column names)</label>
+        <textarea id="pasteArea" rows="6" spellcheck="false" placeholder="city,sales&#10;Pune,1200&#10;Mumbai,3400"></textarea>
+        <button class="btn btn-ink" id="pasteLoad" type="button">Analyse pasted data</button>
+      </div>
+      <p class="fineprint" id="dataNote">Sample datasets are labelled sample data. Files you open are parsed locally — nothing is uploaded, ever.</p>
+    </div>
+    <aside class="ticker" aria-label="Dataset summary">
+      <p class="ticker-head" id="dsName">Sample edition · Kirana sales</p>
+      <div class="ticker-grid">
+        <div><b id="statRows">0</b><span>rows</span></div>
+        <div><b id="statCols">0</b><span>columns</span></div>
+        <div><b id="statMissing">0%</b><span>missing cells</span></div>
+        <div><b id="statQuality">—</b><span>data quality</span></div>
+      </div>
+      <div class="quality-bar" role="progressbar" aria-label="Data quality score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="qualityBar"><i id="qualityFill"></i></div>
+      <ul class="insights" id="insights" aria-live="polite"></ul>
+      <button class="btn btn-ghost btn-small" id="copyInsights" type="button">Copy the story</button>
+    </aside>
+  </section>
+
+  <section class="section" id="profile">
+    <div class="sec-head"><span class="sec-no">§1</span><h2>Column profile</h2><p>Every column, interrogated: type, spread, gaps and outliers.</p></div>
+    <div class="profile-grid" id="profileGrid"></div>
+  </section>
+
+  <section class="section" id="charts">
+    <div class="sec-head"><span class="sec-no">§2</span><h2>The charts desk</h2><p>Pick the columns; the desk draws it. Download any figure as PNG.</p></div>
+    <div class="chart-controls" role="group" aria-label="Chart controls">
+      <div class="seg" id="chartTypeSeg" role="tablist" aria-label="Chart type">
+        <button type="button" data-chart="bar" class="on" role="tab" aria-selected="true">Bar</button>
+        <button type="button" data-chart="line" role="tab" aria-selected="false">Line</button>
+        <button type="button" data-chart="scatter" role="tab" aria-selected="false">Scatter</button>
+        <button type="button" data-chart="hist" role="tab" aria-selected="false">Histogram</button>
+      </div>
+      <label>X / group by <select id="xCol"></select></label>
+      <label>Y / value <select id="yCol"></select></label>
+      <label id="aggWrap">Combine <select id="aggSel"><option value="sum">Sum</option><option value="avg">Average</option><option value="count">Count</option><option value="max">Max</option></select></label>
+      <button class="btn btn-ghost btn-small" id="pngBtn" type="button">Download PNG</button>
+    </div>
+    <figure class="figure">
+      <figcaption id="chartCaption">—</figcaption>
+      <canvas id="chart" height="340" aria-label="Chart canvas"></canvas>
+      <p class="fig-note" id="chartNote"></p>
+    </figure>
+  </section>
+
+  <section class="section" id="pivot">
+    <div class="sec-head"><span class="sec-no">§3</span><h2>Pivot table</h2><p>Rows × columns, totalled — the spreadsheet trick, without the spreadsheet.</p></div>
+    <div class="chart-controls">
+      <label>Rows <select id="pivotRow"></select></label>
+      <label>Columns <select id="pivotCol"></select></label>
+      <label>Values <select id="pivotVal"></select></label>
+      <label>Combine <select id="pivotAgg"><option value="sum">Sum</option><option value="avg">Average</option><option value="count">Count</option></select></label>
+    </div>
+    <div class="table-scroll"><table class="data-table pivot-table" id="pivotTable"></table></div>
+  </section>
+
+  <section class="section" id="table">
+    <div class="sec-head"><span class="sec-no">§4</span><h2>The raw ledger</h2><p>Search, sort, and export the cleaned file.</p></div>
+    <div class="chart-controls">
+      <label class="grow">Search rows <input id="rowSearch" type="search" placeholder="Type to filter…"></label>
+      <button class="btn btn-ghost btn-small" id="exportCsv" type="button">Export CSV</button>
+      <button class="btn btn-ghost btn-small" id="exportJson" type="button">Export JSON</button>
+    </div>
+    <p class="fig-note" id="tableNote"></p>
+    <div class="table-scroll"><table class="data-table" id="dataTable"></table></div>
+  </section>
+
+  <footer class="colophon">
+    <p><b>DataStudio</b> · Project #90 of 100 live projects by Siddhesh Mahadik · Parsing, statistics and charts are hand-written JavaScript — no library, no server, no upload.</p>
+  </footer>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="gsap-enhance.js" defer></script>
+</body>
+</html>
